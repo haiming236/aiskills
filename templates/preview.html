@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeOne Blog Starter — 一键生成精美全栈博客</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: 250 51% 58%;
+      --primary-dark: 250 51% 48%;
+      --accent: 280 51% 58%;
+      --bg: 230 25% 6%;
+      --bg-card: 230 20% 10%;
+      --fg: 210 20% 98%;
+      --muted: 220 9% 60%;
+      --border: 230 15% 20%;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: hsl(var(--bg));
+      color: hsl(var(--fg));
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        linear-gradient(hsl(250 51% 15% / 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, hsl(250 51% 15% / 0.15) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Glow orbs */
+    .glow-orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none;
+    }
+    .glow-1 { width: 500px; height: 500px; background: hsl(250 51% 40% / 0.15); top: -100px; left: -100px; }
+    .glow-2 { width: 400px; height: 400px; background: hsl(280 51% 40% / 0.12); top: 200px; right: -80px; }
+    .glow-3 { width: 300px; height: 300px; background: hsl(220 51% 40% / 0.1); bottom: 100px; left: 20%; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: hsl(var(--bg) / 0.8); backdrop-filter: blur(16px);
+      border-bottom: 1px solid hsl(var(--border));
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; height: 60px;
+    }
+    .nav-logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .nav-logo svg { color: hsl(var(--primary)); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a {
+      color: hsl(var(--muted)); text-decoration: none; padding: 6px 14px; border-radius: 8px;
+      font-size: 14px; font-weight: 500; transition: all 0.2s;
+    }
+    .nav-links a:hover { color: hsl(var(--fg)); background: hsl(250 51% 15% / 0.3); }
+
+    /* Hero */
+    .hero {
+      min-height: 90vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px; position: relative;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.1; margin-bottom: 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p { font-size: 1.2rem; color: hsl(var(--muted)); max-width: 600px; margin: 0 auto 36px; line-height: 1.7; }
+    .hero-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px; border-radius: 12px; font-size: 15px; font-weight: 600;
+      text-decoration: none; transition: all 0.2s; cursor: pointer; border: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      color: white; box-shadow: 0 4px 20px hsl(var(--primary) / 0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 30px hsl(var(--primary) / 0.4); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: hsl(var(--fg));
+      border: 1px solid hsl(var(--border));
+    }
+    .btn-outline:hover { background: hsl(250 51% 15% / 0.3); border-color: hsl(var(--primary)); }
+
+    /* Section */
+    section { padding: 80px 0; }
+    .section-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+      color: hsl(var(--primary)); margin-bottom: 12px;
+      background: hsl(var(--primary) / 0.1); padding: 4px 12px; border-radius: 20px;
+    }
+    .section-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .section-desc { color: hsl(var(--muted)); font-size: 1rem; max-width: 600px; line-height: 1.7; margin-bottom: 48px; }
+
+    /* Feature grid */
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .feature-card {
+      background: hsl(var(--bg-card)); border: 1px solid hsl(var(--border));
+      border-radius: 16px; padding: 28px; transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { border-color: hsl(var(--primary) / 0.3); transform: translateY(-4px);
+      box-shadow: 0 12px 40px hsl(0 0% 0% / 0.3); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: hsl(var(--primary) / 0.1); display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; font-size: 22px;
+    }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { color: hsl(var(--muted)); font-size: 0.9rem; line-height: 1.6; }
+
+    /* Theme showcase */
+    .theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    @media (max-width: 768px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .theme-card {
+      border-radius: 16px; overflow: hidden; cursor: pointer; transition: all 0.3s;
+      border: 2px solid transparent; position: relative;
+    }
+    .theme-card:hover { transform: translateY(-4px); }
+    .theme-card.active { border-color: hsl(var(--primary)); }
+    .theme-preview { height: 140px; position: relative; }
+    .theme-label {
+      padding: 12px; text-align: center; font-size: 14px; font-weight: 600;
+      background: hsl(var(--bg-card)); border-top: 1px solid hsl(var(--border));
+    }
+
+    .theme-minimal .theme-preview { background: linear-gradient(135deg, #f5f5f5, #fff); }
+    .theme-tech .theme-preview { background: linear-gradient(135deg, hsl(250 51% 15%), hsl(230 25% 6%)); }
+    .theme-warm .theme-preview { background: linear-gradient(135deg, #f5ebe0, #faebd7); }
+    .theme-dark .theme-preview { background: linear-gradient(135deg, #0a0a0f, #1a0a1e); }
+    .theme-elegant .theme-preview { background: linear-gradient(135deg, #e8e8f0, #1a2744); }
+
+    /* Architecture diagram */
+    .arch-flow {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      justify-content: center; padding: 32px 0;
+    }
+    .arch-node {
+      background: hsl(var(--bg-card)); border: 1px solid hsl(var(--border));
+      border-radius: 12px; padding: 16px 20px; text-align: center;
+      font-size: 14px; font-weight: 500; transition: all 0.3s; min-width: 120px;
+    }
+    .arch-node:hover { border-color: hsl(var(--primary)); box-shadow: 0 0 20px hsl(var(--primary) / 0.15); }
+    .arch-node .node-label { font-size: 11px; color: hsl(var(--muted)); margin-bottom: 4px; }
+    .arch-node .node-value { font-weight: 700; color: hsl(var(--primary)); }
+    .arch-arrow { color: hsl(var(--muted)); font-size: 20px; }
+
+    /* Code block */
+    .code-block {
+      background: hsl(230 15% 8%); border: 1px solid hsl(var(--border));
+      border-radius: 12px; overflow: hidden; margin-top: 24px;
+    }
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid hsl(var(--border));
+      font-size: 13px; color: hsl(var(--muted));
+    }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .code-dots span:nth-child(1) { background: #ff5f56; }
+    .code-dots span:nth-child(2) { background: #ffbd2e; }
+    .code-dots span:nth-child(3) { background: #27c93f; }
+    pre {
+      padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; line-height: 1.7; color: hsl(var(--muted));
+    }
+    pre .comment { color: hsl(220 10% 40%); }
+    pre .keyword { color: hsl(250 60% 70%); }
+    pre .string { color: hsl(142 50% 60%); }
+    pre .func { color: hsl(220 60% 75%); }
+    pre .const { color: hsl(35 70% 65%); }
+
+    /* Flow steps */
+    .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+    .flow-step {
+      text-align: center; padding: 24px 16px;
+      background: hsl(var(--bg-card)); border: 1px solid hsl(var(--border));
+      border-radius: 16px; transition: all 0.3s; position: relative;
+    }
+    .flow-step:hover { border-color: hsl(var(--primary) / 0.3); transform: translateY(-2px); }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 12px;
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; color: white;
+    }
+    .flow-step h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .flow-step p { font-size: 13px; color: hsl(var(--muted)); line-height: 1.5; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid hsl(var(--border)); padding: 40px 0; margin-top: 40px;
+      text-align: center; color: hsl(var(--muted)); font-size: 14px;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .float { animation: float 6s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate { animation: none; opacity: 1; }
+      .float { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        EdgeOne Blog Starter
+      </div>
+      <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#themes">主题</a>
+        <a href="#architecture">架构</a>
+        <a href="#quickstart">快速开始</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+    <div class="glow-orb glow-3"></div>
+    <div style="max-width: 700px;">
+      <div class="animate">
+        <span class="section-label">🏆 EdgeOne Pages Challenge</span>
+      </div>
+      <h1 class="animate delay-1">
+        一键生成<br><span class="gradient-text">精美全栈博客</span>
+      </h1>
+      <p class="animate delay-2">
+        基于 React + Tailwind CSS 前端，Edge Functions (V8) 后端，KV Storage 评论/点赞存储，Middleware 鉴权与限流。一句话触发，自动生成，部署上线。
+      </p>
+      <div class="hero-buttons animate delay-3">
+        <a href="#quickstart" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          立即体验
+        </a>
+        <a href="#features" class="btn btn-outline">了解更多</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="container">
+      <div class="animate">
+        <span class="section-label">核心能力</span>
+      </div>
+      <h2 class="section-title animate delay-1">完整的博客解决方案</h2>
+      <p class="section-desc animate delay-2">
+        从前端精美页面到边缘后端 API，从评论系统到部署上线，一个 Skill 全部搞定。
+      </p>
+      <div class="feature-grid">
+        <div class="feature-card animate delay-1">
+          <div class="feature-icon">🎨</div>
+          <h3>5 种精美主题</h3>
+          <p>极简 / 科技 / 温暖 / 暗黑 / 优雅，每种主题都有完整的 CSS 变量体系和组件样式，一键切换。</p>
+        </div>
+        <div class="feature-card animate delay-2">
+          <div class="feature-icon">⚡</div>
+          <h3>Edge Functions API</h3>
+          <p>V8 边缘函数，200ms CPU 极速响应。文章 CRUD、评论、点赞、搜索、标签云全部在边缘节点运行。</p>
+        </div>
+        <div class="feature-card animate delay-3">
+          <div class="feature-icon">📦</div>
+          <h3>KV Storage</h3>
+          <p>全球分布式键值存储，最终一致性 ≤60s。评论、点赞、浏览量、订阅邮箱全部存储在 KV 中。</p>
+        </div>
+        <div class="feature-card animate delay-4">
+          <div class="feature-icon">🛡️</div>
+          <h3>Middleware 鉴权</h3>
+          <p>API 限流（60次/分钟/IP）、管理后台 Bearer Token 鉴权、Geo 地理路由，全部在边缘层完成。</p>
+        </div>
+        <div class="feature-card animate delay-5">
+          <div class="feature-icon">💬</div>
+          <h3>评论 + 点赞</h3>
+          <p>基于 KV 的轻量级评论系统，支持 IP 去重的点赞功能，无需数据库，零运维成本。</p>
+        </div>
+        <div class="feature-card animate delay-5">
+          <div class="feature-icon">🚀</div>
+          <h3>一键部署上线</h3>
+          <p>集成 edgeone-pages-deploy Skill，自动构建上传，全球 CDN 加速，自动 HTTPS。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Themes -->
+  <section id="themes">
+    <div class="container">
+      <div class="animate">
+        <span class="section-label">视觉设计</span>
+      </div>
+      <h2 class="section-title animate delay-1">5 种主题风格</h2>
+      <p class="section-desc animate delay-2">
+        每种主题都包含完整的 CSS 变量体系、渐变预设、阴影层次和动效配置。
+      </p>
+      <div class="theme-grid">
+        <div class="theme-card theme-minimal animate delay-1">
+          <div class="theme-preview"></div>
+          <div class="theme-label">极简 Minimal</div>
+        </div>
+        <div class="theme-card theme-tech animate delay-2">
+          <div class="theme-preview"></div>
+          <div class="theme-label">科技 Tech</div>
+        </div>
+        <div class="theme-card theme-warm animate delay-3">
+          <div class="theme-preview"></div>
+          <div class="theme-label">温暖 Warm</div>
+        </div>
+        <div class="theme-card theme-dark animate delay-4">
+          <div class="theme-preview"></div>
+          <div class="theme-label">暗黑 Dark</div>
+        </div>
+        <div class="theme-card theme-elegant animate delay-5">
+          <div class="theme-preview"></div>
+          <div class="theme-label">优雅 Elegant</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section id="architecture">
+    <div class="container">
+      <div class="animate">
+        <span class="section-label">技术架构</span>
+      </div>
+      <h2 class="section-title animate delay-1">EdgeOne 全栈架构</h2>
+      <p class="section-desc animate delay-2">
+        完整展示 EdgeOne Pages 的边缘计算能力，从静态资源到 Edge Functions 到 KV Storage。
+      </p>
+
+      <div class="arch-flow animate delay-3">
+        <div class="arch-node">
+          <div class="node-label">用户</div>
+          <div class="node-value">浏览器请求</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" style="border-color: hsl(var(--primary) / 0.3);">
+          <div class="node-label">Middleware</div>
+          <div class="node-value">限流 + 鉴权</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" style="border-color: hsl(var(--accent) / 0.3);">
+          <div class="node-label">Edge Functions</div>
+          <div class="node-value">V8 边缘函数</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="node-label">KV Storage</div>
+          <div class="node-value">全球分布式</div>
+        </div>
+      </div>
+
+      <div class="code-block animate delay-4">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span>edge-functions/api/comments/submit.js</span>
+        </div>
+<pre><span class="comment">// Edge Function — 提交评论（V8 运行时，非 Node.js）</span>
+<span class="keyword">export</span> <span class="keyword">async function</span> <span class="func">onRequestPost</span>(context) {
+  <span class="keyword">const</span> body = <span class="keyword">await</span> context.request.<span class="func">json</span>()
+  <span class="keyword">const</span> { slug, author, content } = body
+
+  <span class="comment">// KV 是全局变量，直接使用 BLOG_KV</span>
+  <span class="keyword">const</span> comments = <span class="keyword">await</span> BLOG_KV.<span class="func">get</span>(<span class="string">`comment:${slug}`</span>, <span class="string">'json'</span>) || []
+
+  comments.<span class="func">unshift</span>({
+    <span class="const">id</span>: <span class="string">`c_${Date.now()}`</span>,
+    author: author.<span class="func">trim</span>(),
+    content: content.<span class="func">trim</span>(),
+    <span class="const">createdAt</span>: <span class="keyword">new</span> Date().<span class="func">toISOString</span>(),
+  })
+
+  <span class="keyword">await</span> BLOG_KV.<span class="func">put</span>(<span class="string">`comment:${slug}`</span>, JSON.<span class="func">stringify</span>(comments))
+
+  <span class="keyword">return new</span> <span class="func">Response</span>(JSON.<span class="func">stringify</span>({ <span class="const">success</span>: <span class="keyword">true</span> }), {
+    <span class="const">status</span>: <span class="const">201</span>,
+    <span class="const">headers</span>: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> }
+  })
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart">
+    <div class="container">
+      <div class="animate">
+        <span class="section-label">快速开始</span>
+      </div>
+      <h2 class="section-title animate delay-1">6 步生成你的博客</h2>
+      <p class="section-desc animate delay-2">
+        从需求确认到部署上线，一个 Skill 全流程闭环。
+      </p>
+      <div class="flow-steps">
+        <div class="flow-step animate delay-1">
+          <div class="step-num">1</div>
+          <h4>Spec 采集</h4>
+          <p>AI 引导你选择主题、功能、填写品牌信息</p>
+        </div>
+        <div class="flow-step animate delay-2">
+          <div class="step-num">2</div>
+          <h4>脚手架生成</h4>
+          <p>自动创建项目结构和配置文件</p>
+        </div>
+        <div class="flow-step animate delay-3">
+          <div class="step-num">3</div>
+          <h4>前端定制</h4>
+          <p>生成精美页面组件和主题样式</p>
+        </div>
+        <div class="flow-step animate delay-4">
+          <div class="step-num">4</div>
+          <h4>后端开发</h4>
+          <p>Edge Functions API + KV + Middleware</p>
+        </div>
+        <div class="flow-step animate delay-5">
+          <div class="step-num">5</div>
+          <h4>本地验证</h4>
+          <p>edgeone pages dev 启动测试</p>
+        </div>
+        <div class="flow-step animate delay-5">
+          <div class="step-num">6</div>
+          <h4>部署上线</h4>
+          <p>一键部署，全球 CDN 加速</p>
+        </div>
+      </div>
+
+      <div class="code-block animate delay-3" style="margin-top: 40px;">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span>触发方式</span>
+        </div>
+<pre><span class="comment"># 在 AI 编程工具中，只需一句话：</span>
+
+<span class="string">"帮我搭一个技术博客，用暗黑主题，需要评论和点赞功能"</span>
+
+<span class="comment"># AI 会自动：</span>
+<span class="comment"># 1. 解析你的需求 → 生成 Spec 对象</span>
+<span class="comment"># 2. 创建完整项目 → React + Vite + Tailwind</span>
+<span class="comment"># 3. 生成精美页面 → 暗黑主题全组件</span>
+<span class="comment"># 4. 编写 Edge Functions → API + KV + Middleware</span>
+<span class="comment"># 5. 本地验证 → edgeone pages dev</span>
+<span class="comment"># 6. 部署上线 → edgeone pages deploy</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p style="font-weight: 600; margin-bottom: 8px;">EdgeOne Blog Starter</p>
+      <p>为「WorkBuddy × Tencent EdgeOne AI Prompts × Skills 挑战赛」而作</p>
+      <p style="margin-top: 12px; font-size: 12px;">React + Tailwind · Edge Functions + KV + Middleware · One Skill, Full Stack Blog</p>
+    </div>
+  </footer>
+
+  <script>
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.animate').forEach(el => {
+      el.style.animationPlayState = 'paused';
+      observer.observe(el);
+    });
+
+    // Trigger hero animations immediately
+    document.querySelectorAll('.hero .animate').forEach(el => {
+      el.style.animationPlayState = 'running';
+    });
+  </script>
+</body>
+</html>
